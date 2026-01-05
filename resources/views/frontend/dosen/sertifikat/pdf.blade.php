@@ -6,26 +6,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cetak Sertifikat</title>
     <style>
-        /* Mengatur ukuran kertas A4 Landscape dan menghilangkan margin default */
         @page { margin: 0px; size: a4 landscape; }
         body { margin: 0px; font-family: sans-serif; }
 
         /* Mengatur gambar background */
         .certificate-bg {
-            /* PENTING: Gunakan public_path agar DOMPDF bisa membaca gambarnya */
-            background-image: url('{{ public_path("assets/image/sertifkat-template.png") }}');
-            background-position: center center;
-            background-repeat: no-repeat;
-            background-size: 100% 100%;
-            width: 100%;
-            height: 100%; /* Tinggi A4 Landscape */
             position: absolute;
             top: 0;
             left: 0;
+            width: 100%;
+            height: 100%;
             z-index: -1;
         }
 
-        /* Kontainer utama untuk mengatur posisi teks absolut */
+        /* Agar gambar background responsif penuh */
+        .certificate-bg img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Kontainer teks */
         .content-overlay {
             position: absolute;
             top: 0;
@@ -33,34 +34,29 @@
             width: 100%;
             height: 100%;
             text-align: center;
-            color: #1f3c88; /* Warna biru tua dari template */
+            color: #1f3c88;
         }
 
-        /* --- PENGATURAN POSISI TEKS (Silakan sesuaikan nilai 'top' jika kurang pas) --- */
-
-        /* Nama Penerima (Mahasiswa) */
+        /* --- POSISI TEKS --- */
         .recipient-name {
             position: absolute;
             width: 100%;
-            top: 48%; /* Mengatur posisi vertikal (semakin besar makin ke bawah) */
+            top: 45%; /* Disesuaikan sedikit ke atas */
             font-size: 36px;
             font-weight: bold;
             text-transform: uppercase;
-            /* color: #e67e22; Opsional: jika ingin warna oranye seperti 'OF ACHIEVEMENT' */
         }
 
-        /* Teks Tambahan (Misal Status Kompetensi/Nilai) */
         .recipient-status {
             position: absolute;
             width: 80%;
-            left: 10%; /* Agar di tengah */
-            top: 58%;
+            left: 10%;
+            top: 55%;
             font-size: 18px;
             color: #555;
             line-height: 1.5;
         }
 
-        /* Bagian Tanda Tangan Kiri (DIRECTOR) */
         .signatory-left {
             position: absolute;
             bottom: 12%;
@@ -69,7 +65,6 @@
             text-align: center;
         }
 
-        /* Bagian Tanda Tangan Kanan (MANAGER - Diisi Nama Dosen) */
         .signatory-right {
             position: absolute;
             bottom: 12%;
@@ -83,36 +78,51 @@
     </style>
 </head>
 <body>
-    {{-- Div untuk Background Gambar --}}
-    <div class="certificate-bg"></div>
+    {{--
+        PERBAIKAN UTAMA:
+        1. Menggunakan tag <img> alih-alih background css agar lebih kompatibel dengan DOMPDF.
+        2. Memperbaiki path: assets/images (pakai 's').
+        3. Memperbaiki nama file: sertifikat (bukan sertifkat).
+        4. Menggunakan base64_encode agar gambar terbaca 100% di PDF.
+    --}}
+    <div class="certificate-bg">
+        <?php
+            $path = public_path('assets/images/sertifikat-template.png');
+            $type = pathinfo($path, PATHINFO_EXTENSION);
+            // Cek jika file ada untuk mencegah error
+            if (file_exists($path)) {
+                $data = file_get_contents($path);
+                $base64 = 'data:image/' . $type . ';base64,' . base64_encode($data);
+            } else {
+                $base64 = ''; // Atau url gambar default
+            }
+        ?>
+        <img src="{{ $base64 }}" alt="Background Sertifikat">
+    </div>
 
-    {{-- Div untuk Teks di atas gambar --}}
     <div class="content-overlay">
-
         {{-- Nama Mahasiswa --}}
         <div class="recipient-name">
-            {{ $sertifikat->mahasiswa->nama ?? 'Nama Mahasiswa Tidak Ditemukan' }}
+            {{ $sertifikat->mahasiswa->nama ?? 'Nama Mahasiswa' }}
         </div>
 
-        {{-- Status Kompetensi & Nilai --}}
+        {{-- Status Kompetensi --}}
         <div class="recipient-status">
             Has successfully completed the assessment with a score of <b>{{ $sertifikat->nilai }}</b>.<br>
             Status: <b>{{ strtoupper($sertifikat->status) }}</b>.
         </div>
 
-        {{-- Tanda Tangan Kiri (Contoh Statis: Direktur/Kaprodi) --}}
+        {{-- Tanda Tangan Kiri --}}
         <div class="signatory-left">
-            {{-- Anda bisa mengganti nama statis ini --}}
             <div class="sign-name">Salman Abdurrahman</div>
             <div class="sign-title">HEAD OF DEPARTMENT</div>
         </div>
 
-        {{-- Tanda Tangan Kanan (Dosen yang login) --}}
-       <div class="signatory-right">
+        {{-- Tanda Tangan Kanan --}}
+        <div class="signatory-right">
             <div class="sign-name">{{ $sertifikat->dosen->nama ?? 'Nama Dosen' }}</div>
             <div class="sign-title">INSTRUCTOR / DOSEN</div>
         </div>
-
     </div>
 </body>
-</html>
+</html> 

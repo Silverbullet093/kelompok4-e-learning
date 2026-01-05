@@ -20,7 +20,7 @@ class Nilai implements FromCollection, WithHeadings, WithColumnWidths, WithStyle
             'Kelas',
             'NIM',
             'Nama',
-            'Mata Kuliah',
+            'Mata Peljaran',
             'P 1',
             'P 2',
             'P 3',
@@ -44,8 +44,8 @@ class Nilai implements FromCollection, WithHeadings, WithColumnWidths, WithStyle
     {
         return [
             'A' => 10,
-            'B' => 15,            
-            'C' => 30,            
+            'B' => 15,
+            'C' => 30,
             'D' => 30,
             'E' => 5,
             'F' => 5,
